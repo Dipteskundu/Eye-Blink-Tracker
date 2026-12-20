@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eye Blink Tracker</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="app">
+<header class="topbar">
+  <h1>Eye Blink Tracker</h1>
+  <nav id="nav" aria-label="Sections">
+    <a href="#analyze" data-v="analyze">Analyze</a>
+    <a href="#report" data-v="report">30-day report</a>
+    <a href="#schedule" data-v="schedule">Schedule</a>
+    <a href="#settings" data-v="settings">Settings</a>
+  </nav>
+  <button class="icon-btn" id="theme" aria-label="Switch between light and dark theme" title="Switch theme">
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+  </button>
+</header>
+
+<main>
+<!-- SETUP: camera permission, stays open -->
+<section class="view" id="view-setup" hidden>
+  <div class="card setup">
+    <h2>Allow camera access</h2>
+    <p id="setupMsg">Eye Blink Tracker needs your camera to count how often you blink. Chrome will ask for your permission.</p>
+    <p class="mini">Video is analyzed on this device only. It is never recorded, saved or sent anywhere, and the camera is on only while an analysis runs.</p>
+    <div class="btn-row">
+      <button class="btn small" id="setupAllow">Allow camera</button>
+      <button class="btn small secondary" id="setupSettings" hidden>Open camera settings</button>
+    </div>
+  </div>
+</section>
+
+<!-- ANALYZE -->
+<section class="view" id="view-analyze" hidden>
+  <div class="two-col">
+    <div id="live">
+      <div class="card">
+        <div class="eye-wrap">
+          <div id="eyeMount"></div>
+          <p class="status" id="status" aria-live="polite">Ready.</p>
+        </div>
+        <div class="metrics">
+          <div>
+            <div class="bpm" id="bpm">&ndash;</div>
+            <div class="bpm-label">blinks per minute</div>
+          </div>
+          <div class="score">
+            <div class="score-num" id="score">&ndash;</div>
+            <div class="score-label" id="scoreLabel">Blink Health Score</div>
+            <div class="segs" id="segs" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="facts">
+          <span>Blinks <b id="fBlinks">0</b></span>
+          <span>Face in view <b id="fFace">0s</b></span>
+        </div>
+      </div>
+      <div class="advice"><strong id="adviceTitle"></strong><span id="adviceText"></span></div>
+      <div class="error-box" id="errorBox" hidden></div>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <h2>Start an analysis</h2>
+        <div id="setup">
+          <div class="seg-control" role="radiogroup" aria-label="Tracking mode">
+            <label><input type="radio" name="mode" value="timed"><span>Timed session</span></label>
+            <label><input type="radio" name="mode" value="continuous"><span>Continuous</span></label>
+          </div>
+          <div id="dur" style="margin-top:12px"></div>
+          <p class="mini" id="modeHelp" style="margin-top:10px"></p>
+        </div>
+        <div id="running" hidden>
+          <div class="progress" id="progressWrap"><div id="progress"></div></div>
+          <div class="run-note" id="runNote"></div>
+        </div>
+        <button class="btn" id="go" style="margin-top:14px">Start session</button>
+      </div>
+
+      <div class="card" id="latest">
+        <h2>Latest report</h2>
+        <p class="mini" id="lrEmpty">No analysis yet. Run one and the report stays here, even if you were busy when it finished.</p>
+        <div id="lrBody" hidden>
+          <p class="mini" id="lrWhen"></p>
+          <div class="lr-grid">
+            <div><div class="lr-num" id="lrBpm"></div><div class="mini">blinks per minute</div></div>
+            <div><div class="lr-num" id="lrScore"></div><div class="mini" id="lrLabel"></div></div>
+            <div><div class="lr-num" id="lrBlinks"></div><div class="mini">blinks counted</div></div>
+            <div><div class="lr-num" id="lrFace"></div><div class="mini">face in view</div></div>
+          </div>
+          <div class="advice" id="lrAdvice"><strong id="lrAdvTitle"></strong><span id="lrAdvText"></span></div>
+          <p class="mini" id="lrCompare" style="margin-top:10px"></p>
+          <p class="mini"><a href="#report">See your 30-day report</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REPORT -->
+<section class="view" id="view-report" hidden>
+  <div class="view-head">
+    <h2>Eye blinking analysis</h2>
+    <div class="chip-row" id="rangeRow">
+      <button type="button" class="chip" data-range="7">7 days</button>
+      <button type="button" class="chip" data-range="30">30 days</button>
+    </div>
+  </div>
+  <p class="mini" id="reportEmpty" hidden>No saved data yet. Finish an analysis and it will appear here.</p>
+  <div id="reportBody">
+    <div class="cards" id="summaryCards"></div>
+    <div class="card">
+      <h3>Daily average blinks per minute</h3>
+      <div class="chart-wrap" id="chart"></div>
+      <p class="mini">The dashed line marks 12 blinks a minute, the lower end of a healthy rate.</p>
+    </div>
+    <div class="two-col even">
+      <div class="card"><h3>By time of day</h3><div id="periods"></div></div>
+      <div class="card"><h3>Insight</h3><p id="insight"></p></div>
+    </div>
+    <div class="card">
+      <h3>Day by day</h3>
+      <div class="table-wrap"><table id="dayTable"><thead><tr><th>Date</th><th>Sessions</th><th>Face time</th><th>Blinks / min</th><th>Score</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- SCHEDULE -->
+<section class="view" id="view-schedule" hidden>
+  <div class="view-head"><h2>Schedule</h2></div>
+  <p class="mini">At the time you choose, Chrome shows a notification asking to start your analysis. Tracking begins only when you click it. Chrome must be open at that time.</p>
+  <div class="card" id="editor">
+    <h3 id="editorTitle">New schedule</h3>
+    <div class="field"><label for="schName">Name (optional)</label><input type="text" id="schName" maxlength="40" placeholder="Morning check"></div>
+
+    <div class="field"><span class="lbl">Days</span><div class="chip-row" id="dayChips"></div></div>
+
+    <div class="field">
+      <span class="lbl">Time: drag on the bar, drag the block to move it, drag its right edge to change the length</span>
+      <div class="timeline" id="timeline">
+        <div class="tl-ticks" id="tlTicks"></div>
+        <div class="tl-block" id="tlBlock"><div class="tl-handle" id="tlHandle" title="Drag to change the length"></div></div>
+      </div>
+      <p class="tl-readout" id="tlReadout"></p>
+    </div>
+
+    <div class="field row-in"><label for="schTime">Start time</label><input type="time" id="schTime" step="60"></div>
+    <div class="field"><span class="lbl">Session length</span><div id="schDur"></div></div>
+
+    <p class="summary" id="schSummary"></p>
+    <p class="error-line" id="schError" hidden></p>
+    <div class="btn-row">
+      <button class="btn small" id="schSave">Save schedule</button>
+      <button class="btn small secondary" id="schCancel" hidden>Cancel editing</button>
+    </div>
+  </div>
+
+  <h3 style="margin-top:22px">Your schedules</h3>
+  <p class="mini" id="schEmpty">No schedules yet.</p>
+  <div id="schList"></div>
+</section>
+
+<!-- SETTINGS -->
+<section class="view" id="view-settings" hidden>
+  <div class="view-head"><h2>Settings</h2></div>
+  <div class="card">
+    <h3>Low blink-rate alerts</h3>
+    <p class="mini">Used in continuous mode and in sessions of 10 minutes or longer.</p>
+    <div class="settings">
+      <label>Alert when blink rate is below (per minute) <input type="number" id="sBelow" min="1" max="30" step="1"></label>
+      <label>Wait between alerts (minutes) <input type="number" id="sCool" min="1" max="120" step="1"></label>
+      <label>Show Chrome notifications <input type="checkbox" id="sNotify"></label>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>Your data</h3>
+    <p class="mini">Everything is stored only in this browser. Nothing is uploaded.</p>
+    <div class="btn-row">
+      <button class="btn small secondary" id="exportCsv">Export sessions as CSV</button>
+      <button class="btn small danger" id="deleteData">Delete all saved data</button>
+    </div>
+    <p class="mini" id="dataNote"></p>
+  </div>
+</section>
+</main>
+
+<script src="lib/core.js"></script>
+<script src="lib/common.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "eye-blink-tracker",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Chrome extension that counts eye blinks with the webcam, scores eye health and keeps a 30-day report. Runs fully offline.",
+  "scripts": {
+    "test": "node tests/core.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

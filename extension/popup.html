@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Eye Blink Tracker</title>
+<link rel="stylesheet" href="base.css">
+</head>
+<body>
+<header>
+  <h1>Eye Blink Tracker</h1>
+  <button class="icon-btn" id="theme" aria-label="Switch between light and dark theme" title="Switch theme">
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+  </button>
+</header>
+
+<p class="status" id="openingNote" hidden>Opening camera setup in a new tab...</p>
+
+<main id="main">
+  <div id="live">
+    <div class="card">
+      <div class="eye-wrap">
+        <div id="eyeMount"></div>
+        <p class="status" id="status" aria-live="polite">Ready.</p>
+      </div>
+      <div class="metrics">
+        <div>
+          <div class="bpm" id="bpm">&ndash;</div>
+          <div class="bpm-label">blinks per minute</div>
+        </div>
+        <div class="score">
+          <div class="score-num" id="score">&ndash;</div>
+          <div class="score-label" id="scoreLabel">Blink Health Score</div>
+          <div class="segs" id="segs" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="facts">
+        <span>Blinks <b id="fBlinks">0</b></span>
+        <span>Face in view <b id="fFace">0s</b></span>
+      </div>
+    </div>
+    <div class="advice"><strong id="adviceTitle"></strong><span id="adviceText"></span></div>
+    <div class="error-box" id="errorBox" hidden></div>
+  </div>
+
+  <div class="controls">
+    <div id="setup">
+      <div class="seg-control" role="radiogroup" aria-label="Tracking mode">
+        <label><input type="radio" name="mode" value="timed"><span>Timed session</span></label>
+        <label><input type="radio" name="mode" value="continuous"><span>Continuous</span></label>
+      </div>
+      <div id="dur" style="margin-top:10px"></div>
+    </div>
+    <div id="running" hidden>
+      <div class="progress" id="progressWrap"><div id="progress"></div></div>
+      <div class="run-note" id="runNote"></div>
+    </div>
+    <button class="btn" id="go">Start session</button>
+  </div>
+
+  <p class="next-up" id="nextUp" hidden></p>
+  <div class="link-row">
+    <button class="link-btn" data-open="#report">30-day report</button>
+    <button class="link-btn" data-open="#schedule">Schedules</button>
+    <button class="link-btn" data-open="#analyze">Open dashboard</button>
+  </div>
+  <p class="foot">Healthy is 12 to 15 blinks a minute or more. On a screen most people drop to 5 to 7. Video stays on this device.</p>
+</main>
+
+<script src="lib/core.js"></script>
+<script src="lib/common.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>
