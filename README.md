@@ -100,21 +100,45 @@ internet connection.
 
 ## Install
 
-The extension is loaded straight from this repository. It is not on the Chrome Web Store.
+The extension is loaded straight from a folder (Chrome calls this "Load unpacked"). It is not on the Chrome Web
+Store. Choose **one** of the two options.
 
-1. **Get the code.**
-   ```bash
-   git clone https://github.com/YOUR-USERNAME/eye-blink-tracker.git
-   ```
-   (or click **Code > Download ZIP** on GitHub and unzip it).
-2. Open **`chrome://extensions`** in Chrome.
-3. Turn on **Developer mode** (top right).
-4. Click **Load unpacked** and select the **`extension`** folder (the one that contains `manifest.json`).
+### Option 1: Download the ready-made ZIP (easiest, no Git needed)
+
+1. On this repository's page on GitHub, open **`eye-blink-tracker-extension.zip`** (in the root folder) and click
+   **Download raw file** (the download icon at the top right of the file view).
+   Direct link: `https://github.com/YOUR-USERNAME/eye-blink-tracker/raw/main/eye-blink-tracker-extension.zip`
+2. **Extract** the ZIP (right-click > **Extract All** on Windows, double-click on macOS). You get a folder named
+   `eye-blink-tracker-extension`. Move it somewhere permanent and leave it there: Chrome keeps loading the extension from that
+   folder, and deleting or moving it stops (or resets) the extension.
+3. Open **`chrome://extensions`** in Chrome and turn on **Developer mode** (top right).
+4. Click **Load unpacked** and select the extracted **`eye-blink-tracker-extension`** folder (the one that contains
+   `manifest.json`). Chrome cannot load the `.zip` file itself, so extract it first.
 5. A setup tab opens and asks for camera access. Click **Allow** in Chrome's prompt. The tab stays open and turns
    into your dashboard.
 6. Click the puzzle-piece icon in the toolbar and **pin** Eye Blink Tracker.
 
-To update later, pull the latest code and click the reload arrow on the extension's card in `chrome://extensions`.
+### Option 2: Clone the repository
+
+1. Get the code:
+   ```bash
+   git clone https://github.com/YOUR-USERNAME/eye-blink-tracker.git
+   ```
+   (or click **Code > Download ZIP** on GitHub and extract it).
+2. Open **`chrome://extensions`**, turn on **Developer mode** and click **Load unpacked**.
+3. Select the **`extension`** folder inside the repository (the one that contains `manifest.json`).
+4. Allow camera access in the setup tab and pin the extension, as in steps 5 and 6 above.
+
+### Updating
+
+- **Option 1:** download the new ZIP, extract it over the old folder (or replace the folder), then click the
+  **reload** arrow on the extension's card in `chrome://extensions`.
+- **Option 2:** run `git pull`, then click the **reload** arrow on the extension's card.
+
+Your saved sessions and schedules are kept when you reload the extension or update it in the same folder.
+Chrome treats a different folder location as a new extension (a fresh start with no saved data and a new camera
+permission prompt), and removing the extension deletes its data. If you plan to move the folder, first save your
+history with **Settings > Export sessions as CSV**.
 
 ## How to use it
 
@@ -200,6 +224,7 @@ date,time,type,planned_seconds,face_seconds,blinks,blinks_per_minute,score
 ```
 eye-blink-tracker/
 ├── README.md              This file
+├── eye-blink-tracker-extension.zip   Ready-to-install copy of extension/ (download, extract, Load unpacked)
 ├── docs/
 │   ├── WORKFLOW.md        How the extension works, step by step
 │   └── FEATURES.md        Every feature in detail
@@ -213,10 +238,13 @@ eye-blink-tracker/
 │   ├── vendor/            Bundled MediaPipe Face Mesh (offline)
 │   └── icons/
 ├── tests/                 Unit tests for the detection, scoring and report logic
-└── tools/                 Script that rebuilds the patched MediaPipe file
+└── tools/                 Build scripts (rebuild the ZIP, rebuild the patched MediaPipe file)
 ```
 
 Run the unit tests with Node 18 or newer: `npm test`
+
+**For contributors:** after changing anything in `extension/`, rebuild the downloadable ZIP and commit it, so
+that the ZIP always matches the source: `npm run build:zip` (needs Python 3).
 
 ## More documentation
 
